@@ -1,35 +1,48 @@
+import os
+
+import httpx
 import streamlit as st
-from retrieval import get_answer
+from google.genai.errors import APIError
 
-st.set_page_config(page_title="Mini RAG Chat", layout="wide")
-st.title("Mini RAG — Contract Q&A")
+from retrieval import Retriever, select_quote
 
-if "history" not in st.session_state:
-    st.session_state.history = []
+st.set_page_config(page_title="Clause search", layout="wide")
+st.title("Contract evidence")
+st.caption(
+    "Search the sample agreements. Every result includes the exact source text and line numbers."
+)
 
-query = st.text_input("Ask a question about the indexed documents:")
 
-if st.button("Ask") or (query and st.session_state.get("auto_submit", False)):
-    if not query.strip():
-        st.warning("Enter a question")
-    else:
-        with st.spinner("Retrieving and generating answer..."):
-            try:
-                out = get_answer(query)
-                st.session_state.history.append(out)
-            except Exception as e:
-                st.error(str(e))
+@st.cache_resource
+def load():
+    return Retriever()
 
-# show conversation history
-for entry in reversed(st.session_state.history):
-    st.markdown("---")
-    st.markdown(f"**Q:** {entry['question']}")
-    st.markdown(f"**A:** {entry['answer']}")
-    st.markdown("**Retrieved chunks (top 5)**")
-    for i, c in enumerate(entry["retrieved_chunks"], start=1):
-        md = c.get("metadata", {})
-        st.markdown(f"- **Chunk {i}** — {md.get('contract_id')} | {md.get('chunk_id')} | section: {md.get('section_title')}")
-        # show preview of chunk
-        with st.expander("Preview chunk text"):
-            st.write(c["text"][:2000])
 
+engine = load()
+source = st.selectbox(
+    "Agreement", ["All agreements", *sorted({c.source for c in engine.clauses})]
+)
+q = st.text_input("Question", value="What monthly uptime is guaranteed?")
+mode = st.radio("Retrieval", ["hybrid", "bm25", "vector"], horizontal=True)
+short = st.checkbox(
+    "Send the question and top clause to Gemini for a shorter quotation",
+    disabled=not os.getenv("GOOGLE_API_KEY"),
+)
+opts = {"source": None if source == "All agreements" else source, "mode": mode}
+clause = engine.evidence(q, **opts)
+try:
+    quote = select_quote(q, clause, os.getenv("GOOGLE_API_KEY") if short else None)
+except (APIError, httpx.HTTPError, ValueError):
+    st.warning("Quote selection unavailable. Showing the local passage.")
+    quote = clause.text if clause else None
+if quote:
+    st.subheader(clause.title)
+    st.text(quote)
+    st.caption(clause.citation)
+else:
+    st.info("Insufficient evidence. Try specifying a clause or agreement.")
+with st.expander("Inspect candidate clauses"):
+    for h in engine.search(q, **opts):
+        st.write(h.clause.citation)
+        st.caption(f"Score {h.score:.3f} · term coverage {h.coverage:.0%}")
+        st.text(h.clause.text)

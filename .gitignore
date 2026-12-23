@@ -10,3 +10,14 @@ __pycache__/
 # Secrets — do NOT commit
 .env
 .streamlit/secrets.toml
+.env*
+!.env.example
+.streamlit/secrets.toml
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+chroma_db/
+*.wav
+*.mp3

@@ -1,0 +1,23 @@
+[
+ ["What monthly uptime is guaranteed?", "SLA", "1", "99.9%"],
+ ["How much notice for scheduled maintenance?", "SLA", "1", "forty-eight"],
+ ["How many hours for Severity 2 degraded performance?", "SLA", "2", "4 hours"],
+ ["What is the database replication lag?", "SLA", "3", "3 seconds"],
+ ["When must the provider notify the customer of a suspected breach?", "SLA", "4", "six (6)"],
+ ["Which service credits apply below 95.0%?", "SLA", "5", "50% credit"],
+ ["What happens after three consecutive months of missed uptime guarantees?", "SLA", "7", "immediately"],
+ ["Which information is excluded if independently developed?", "NDA", "2", "independently developed"],
+ ["Who can receive confidential information on a need to know basis?", "NDA", "3", "contractors"],
+ ["How long after the date of last disclosure?", "NDA", "4", "five (5) years"],
+ ["Are licenses to intellectual property granted?", "NDA", "5", "intellectual property"],
+ ["Must backups and derivative notes be destroyed?", "NDA", "7", "securely destroy"],
+ ["How much INR per quarter?", "Service", "4", "250,000"],
+ ["What interest applies to late payments?", "Service", "4", "1.5%"],
+ ["How many days for a non-renewal notice?", "Service", "3", "sixty (60)"],
+ ["For how long will the provider assist with transition activities?", "Service", "7", "thirty (30)"],
+ ["Where is the nearest airport?", null, null, null],
+ ["What is the CEO's salary?", null, null, null],
+ ["What is the refund for cancelled flights?", null, null, null],
+ ["Is dental insurance included?", null, null, null],
+ ["What is the employee vacation allowance?", null, null, null]
+]
